@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Document Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .container {
+            max-width: 1000px;
+        }
+        .card {
+            background-color: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .receipt-content, .warranty-content, .manual-content {
+            white-space: pre-wrap; /* Preserve formatting for text content */
+            font-family: monospace;
+            text-align: left;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+    <div class="container mx-auto p-6 bg-white shadow-xl rounded-2xl">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl font-bold text-gray-800">AI Document Generator</h1>
+            <p class="text-gray-500 mt-2">Generate realistic receipts, warranty cards, and user manuals for your BigQuery AI project.</p>
+        </header>
+
+        <div class="flex justify-center mb-8 gap-4">
+            <button id="generateButton" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-3 px-6 rounded-full transition-all duration-300 transform hover:scale-105 shadow-md">
+                Generate New Documents
+            </button>
+        </div>
+
+        <div id="documentContainer" class="grid md:grid-cols-3 gap-6">
+            <!-- Receipt Card -->
+            <div id="receiptCard" class="card p-6 flex flex-col justify-between">
+                <div>
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-4">Receipt</h2>
+                    <div class="receipt-content text-gray-700 text-sm leading-relaxed" id="receiptContent">
+                        <p class="font-bold">Loading...</p>
+                    </div>
+                </div>
+                <button class="downloadButton mt-4 bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-full text-sm self-end" data-target="receiptCard" data-filename="receipt.pdf">
+                    Download
+                </button>
+            </div>
+
+            <!-- Warranty Card -->
+            <div id="warrantyCard" class="card p-6 flex flex-col justify-between">
+                <div>
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-4">Warranty Policy</h2>
+                    <div class="warranty-content text-gray-700 text-sm leading-relaxed" id="warrantyContent">
+                        <p class="font-bold">Loading...</p>
+                    </div>
+                </div>
+                <button class="downloadButton mt-4 bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-full text-sm self-end" data-target="warrantyCard" data-filename="warranty_card.pdf">
+                    Download
+                </button>
+            </div>
+
+            <!-- User Manual -->
+            <div id="manualCard" class="card p-6 flex flex-col justify-between">
+                <div>
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-4">User Manual Summary</h2>
+                    <div class="manual-content text-gray-700 text-sm leading-relaxed" id="manualContent">
+                        <p class="font-bold">Loading...</p>
+                    </div>
+                </div>
+                <button class="downloadButton mt-4 bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-full text-sm self-end" data-target="manualCard" data-filename="user_manual.pdf">
+                    Download
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const products = [
+                "Smart Coffee Maker", "Wireless Earbuds", "Robotic Vacuum Cleaner", "Electric Scooty Battery", "4K Gaming Monitor",
+                "Smart Light Bulbs", "Digital Air Fryer", "Fitness Tracker Watch", "Noise-Cancelling Headphones", "Smart Refrigerator",
+                "Portable Bluetooth Speaker", "E-Book Reader", "Dash Cam for Car", "Water Purifier", "Ergonomic Office Chair",
+                "Drone with 4K Camera", "Smart Doorbell Camera", "Home Security System", "Gaming Console", "Wireless Keyboard and Mouse"
+            ];
+
+            const stores = [
+                "TechGadgets Store", "The Home Depot", "Gadget Paradise", "Electronics Outlet",
+                "MegaMart", "Best Buy", "Walmart", "Target"
+            ];
+            
+            const generateButton = document.getElementById('generateButton');
+            const downloadButtons = document.querySelectorAll('.downloadButton');
+            const receiptContent = document.getElementById('receiptContent');
+            const warrantyContent = document.getElementById('warrantyContent');
+            const manualContent = document.getElementById('manualContent');
+
+            const generateDocuments = () => {
+                const randomProduct = products[Math.floor(Math.random() * products.length)];
+                const randomStore = stores[Math.floor(Math.random() * stores.length)];
+                const randomDate = new Date(Date.now() - Math.floor(Math.random() * 365) * 24 * 60 * 60 * 1000).toLocaleDateString('en-US');
+                const randomPrice = (Math.random() * 1000 + 50).toFixed(2);
+                const randomTax = (randomPrice * 0.08).toFixed(2);
+                const randomTotal = (parseFloat(randomPrice) + parseFloat(randomTax)).toFixed(2);
+                const randomWarrantyPeriod = ["1 year", "2 years", "6 months", "3 years"][Math.floor(Math.random() * 4)];
+                
+                receiptContent.innerHTML = `
+<pre class="whitespace-pre-wrap">
+==========================
+${randomStore.toUpperCase()}
+==========================
+Date: ${randomDate}
+--------------------------
+ITEM: ${randomProduct}
+PRICE: $${randomPrice}
+TAX: $${randomTax}
+--------------------------
+TOTAL: $${randomTotal}
+==========================
+</pre>`;
+
+                warrantyContent.innerHTML = `
+<pre class="whitespace-pre-wrap">
+${randomProduct} Limited Warranty
+
+This product is warranted against defects in materials and workmanship for a period of ${randomWarrantyPeriod} from the original date of purchase. During this period, the manufacturer will repair or replace, at its option, any product that proves to be defective. This warranty does not cover damage caused by accident, misuse, or unauthorized repairs.
+
+Registration: To register your product and activate the warranty, visit our website and provide the receipt date: ${randomDate} and the store name: ${randomStore}.
+</pre>`;
+
+                manualContent.innerHTML = `
+<pre class="whitespace-pre-wrap">
+User Guide: ${randomProduct}
+
+Thank you for purchasing the ${randomProduct}. This guide provides detailed instructions for setup, operation, and maintenance. Please read carefully before use.
+
+Key features include:
+- Getting Started: Connect the power cable and turn on the device.
+- Basic Functions: Use the control panel to access core features.
+- Troubleshooting: Check the troubleshooting section for common issues.
+</pre>`;
+            };
+
+            const downloadAsPdf = async (targetId, filename) => {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF('p', 'mm', 'a4');
+                const card = document.getElementById(targetId);
+                
+                const canvas = await html2canvas(card, { scale: 2, logging: false });
+                const imgData = canvas.toDataURL('image/png');
+                const imgWidth = 190;
+                const imgHeight = canvas.height * imgWidth / canvas.width;
+                
+                doc.addImage(imgData, 'PNG', 10, 10, imgWidth, imgHeight);
+                doc.save(filename);
+            };
+
+            downloadButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetId = button.getAttribute('data-target');
+                    const filename = button.getAttribute('data-filename');
+                    downloadAsPdf(targetId, filename);
+                });
+            });
+
+            generateButton.addEventListener('click', generateDocuments);
+            generateDocuments(); // Generate initial set of documents on load
+        });
+    </script>
+</body>
+</html>
